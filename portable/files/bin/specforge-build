@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Rebuilds SpecForge from the source in source/, with no internet: the UI with the bundled Node.js and npm
+# modules, the server with the bundled Java and Maven libraries. The new app replaces app/specforge.jar (the
+# old one is kept as app/specforge.jar.previous). Restart SpecForge afterwards: bin/specforge restart
+#
+#   bin/specforge-build              build
+#   bin/specforge-build --test       build and run every test first (several minutes)
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+tests=false
+[ "${1:-}" = "--test" ] && tests=true
+
+echo "== The UI (Node.js $(node -v), npm $(npm -v))"
+cd "$SPECFORGE_HOME/source/frontend"
+if $tests; then npm test; fi
+npm run build
+
+echo "== The server (Maven, offline)"
+cd "$SPECFORGE_HOME/source/backend"
+if $tests; then mvn -o -B -q clean verify; else mvn -o -B -q clean package -DskipTests; fi
+
+jar="$(ls target/spec-builder-backend-*.jar | grep -v -- '-plain' | head -1)"
+[ -f "$SPECFORGE_HOME/app/specforge.jar" ] && cp "$SPECFORGE_HOME/app/specforge.jar" "$SPECFORGE_HOME/app/specforge.jar.previous"
+cp "$jar" "$SPECFORGE_HOME/app/specforge.jar"
+echo "Built app/specforge.jar. Restart SpecForge to use it: bin/specforge restart"

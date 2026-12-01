@@ -11,11 +11,11 @@ export interface Guide {
 
 export const GUIDES: Guide[] = [
   {
-    id: 'specforge', title: 'SpecForge user guide', file: 'USER_GUIDE.md', repoUrl: 'https://github.com/sameerumralkar/SpecForge-Linux',
+    id: 'specforge', title: 'SpecForge user guide', file: 'USER_GUIDE.md', repoUrl: 'https://github.com/sameerumralkar/SpecForge-Linux-Portable',
     load: () => import('../../../../docs/USER_GUIDE.md?raw').then((m) => m.default),
   },
   {
-    id: 'diagrams', title: 'Diagrams', file: 'DIAGRAMS.md', repoUrl: 'https://github.com/sameerumralkar/SpecForge-Linux',
+    id: 'diagrams', title: 'Diagrams', file: 'DIAGRAMS.md', repoUrl: 'https://github.com/sameerumralkar/SpecForge-Linux-Portable',
     load: () => import('../../../../docs/DIAGRAMS.md?raw').then((m) => m.default),
   },
 ]

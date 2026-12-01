@@ -1,0 +1,28 @@
+# SpecForge settings. Restart SpecForge after changing them:  bin/specforge restart
+#
+# Who can open SpecForge:
+#   0.0.0.0    every computer that can reach this box (open http://<this box>:8080 in a browser)
+#   127.0.0.1  only this box (or through an SSH tunnel: ssh -L 8080:localhost:8080 <this box>)
+# SpecForge has no login: on a network, keep the port to people you trust (firewall, VPN).
+server:
+  address: 0.0.0.0
+  port: 8080
+
+specforge:
+  # Where the projects are kept (the H2 database). ${SPECFORGE_HOME} is this folder.
+  data-dir: ${SPECFORGE_HOME}/data
+  open-browser: false
+
+spring:
+  h2:
+    console:
+      # The database console must not be reachable over the network.
+      enabled: false
+  # To keep the projects in PostgreSQL instead of the built-in database, uncomment and fill in these lines
+  # (and leave data-dir above as it is):
+  #profiles:
+  #  active: postgres
+  #datasource:
+  #  url: jdbc:postgresql://db-host:5432/specbuilder
+  #  username: specbuilder
+  #  password: change-me

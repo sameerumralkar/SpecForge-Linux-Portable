@@ -1,4 +1,4 @@
-# Builds and tests SpecForge on Linux, on every push and pull request.
+# Builds and tests SpecForge on Linux, on every push and pull request. The release workflow runs it first too.
 # The release workflow runs it first too.
 name: Build and test
 

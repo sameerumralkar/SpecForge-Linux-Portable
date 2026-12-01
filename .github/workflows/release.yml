@@ -1,6 +1,7 @@
-# Publishes a SpecForge for Linux release: tests on Linux, packages SpecForge with its own Java runtime,
-# starts the package to check it works, then attaches it to a GitHub release.
-# Start it by pushing a tag (git tag v1.0.0 && git push origin v1.0.0), or from the Actions tab with a version.
+# Publishes the portable SpecForge for Linux: tests SpecForge, builds a bundle on an x64 and on an arm64 machine
+# (Java, Node.js with npm and the npm modules, Maven with every library, fonts, scripts), tries each on fresh,
+# offline Ubuntu, Debian and Rocky Linux 9 and 8, then attaches both to a GitHub release.
+# Start it by pushing a tag (git tag v1.1.0 && git push origin v1.1.0), or from the Actions tab with a version.
 name: Release
 
 on:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to publish, e.g. 1.0.0
+        description: Version to publish, e.g. 1.1.0
         required: true
 
 permissions:
@@ -22,44 +23,45 @@ jobs:
   test:
     uses: ./.github/workflows/ci.yml
 
-  package:
-    name: Package for Linux
+  portable:
+    name: Bundle for ${{ matrix.arch }}
     needs: test
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
-    env:
-      MAKE_JAR_ZIP: '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-          cache: maven
-      - name: Build the jar, with the UI inside
+      - name: Maven
         run: |
-          (cd frontend && npm ci --no-audit --no-fund && npm run build)
-          (cd backend && mvn -B -ntp package -DskipTests)
-      - name: Package
-        run: packaging/package.sh "${VERSION#v}"
-      - name: Start the package and check it works
-        run: packaging/smoke-test.sh
+          v=3.9.11
+          curl -fsSL "https://archive.apache.org/dist/maven/maven-3/$v/binaries/apache-maven-$v-bin.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/apache-maven-$v/bin" >> "$GITHUB_PATH"
+      - name: Build the bundle (Java, Node.js with npm modules, Maven with every library, fonts)
+        run: portable/build-portable.sh "${VERSION#v}"
+      - name: Try it on fresh, offline Ubuntu 24.04, Debian 12 and Rocky Linux 9 and 8
+        run: portable/test-fresh.sh dist/specforge-*-linux-*.tar.gz
       - uses: actions/upload-artifact@v7
         with:
-          name: specforge-linux
-          path: dist/*
+          name: specforge-portable-${{ matrix.arch }}
+          path: dist/specforge-*
           if-no-files-found: error
 
   release:
     name: Publish the release
-    needs: package
+    needs: portable
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
@@ -74,20 +76,26 @@ jobs:
           cat > notes.md <<NOTES
           ## Downloads
 
-          | System | Download | Start it |
+          | Box | Download | Start it |
           |---|---|---|
-          | **Linux** (64-bit) | \`SpecForge-$v-linux-x64.tar.gz\` | \`tar -xzf\` it, then run \`SpecForge/bin/SpecForge\` |
-          | **With your own Java 21** | \`SpecForge-$v-jar.zip\` | Unzip, then run \`./start-specforge.sh\` |
+          | **x64** (Intel/AMD: \\`uname -m\\` says x86_64) | \\`specforge-$v-linux-x64.tar.gz\\` | \\`tar -xzf\\` it, then \\`specforge/bin/specforge start\\` |
+          | **arm64** (ARM: \\`uname -m\\` says aarch64) | \\`specforge-$v-linux-arm64.tar.gz\\` | the same |
 
-          The Linux download brings its own Java, so nothing else needs installing. SpecForge opens in your browser at
-          http://localhost:8080 and keeps your projects in \`~/.specforge\`. Press Ctrl+C in its terminal to stop it.
-          See \`README.txt\` in the download for options.
+          One folder with everything, for a fresh box with no internet: SpecForge, Java 21 (JDK), Node.js with npm
+          and SpecForge's npm modules, Maven with every library (to rebuild SpecForge and build the projects it
+          generates), fonts for diagrams, start/stop scripts and a systemd service. Any 64-bit Linux with glibc 2.28
+          or newer: Ubuntu 20.04+, Debian 10+, RHEL/Rocky/Alma 8+, Amazon Linux 2023, SUSE 15+.
 
-          The package was started and checked on Linux before publishing.
+          SpecForge listens on port 8080 for other computers; change that in \\`conf/specforge.yml\\`. It has no login,
+          so keep the port to people you trust. Check a download with \\`sha256sum -c <file>.sha256\\`. See
+          \\`README.txt\\` in the folder.
+
+          Both bundles were started, rebuilt from source and checked on fresh, offline Ubuntu 24.04, Debian 12,
+          Rocky Linux 9 and Rocky Linux 8 before publishing.
           NOTES
           if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$v" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "v$v" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "SpecForge for Linux $v" --notes-file notes.md
+              --title "SpecForge for Linux, portable $v" --notes-file notes.md
           fi

@@ -1,4 +1,4 @@
-# SpecForge user guide (Linux)
+# SpecForge user guide (Linux, portable)
 
 SpecForge lets you design an API once and get everything else from it: an OpenAPI 3.1 and AsyncAPI 3.0
 specification, a Spring Boot + Apache Camel project that compiles, and sequence and class diagrams. You
@@ -34,19 +34,19 @@ This guide is task by task. For the technical reference (the model, the generate
 
 ## 1. Start SpecForge
 
-**The easy way: download it.** The [releases page](https://github.com/sameerumralkar/SpecForge-Linux/releases/latest) has SpecForge for Linux, ready to
-run, with its own Java, so nothing else needs installing:
+**The easy way: the portable folder.** The [releases page](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/latest) has SpecForge for Linux as
+one folder with everything, including Java, so a fresh box needs nothing installed and no internet:
 
-1. Download `SpecForge-<version>-linux-x64.tar.gz` and unpack it: `tar -xzf SpecForge-*-linux-x64.tar.gz`.
-2. Run `SpecForge/bin/SpecForge` from a terminal.
-3. The terminal shows SpecForge's log, and your browser opens at **http://localhost:8080**.
+1. Download `specforge-<version>-linux-x64.tar.gz` (or `-arm64` for an ARM box) and unpack it:
+   `tar -xzf specforge-*-linux-*.tar.gz`.
+2. Run `specforge/bin/specforge start`. It prints the addresses to open, such as **http://<this box>:8080**.
+3. `bin/specforge stop`, `restart` and `status` do what they say; `sudo install/install-service.sh` makes it start
+   with the box.
 
-Keep it running while you work; press Ctrl+C to stop SpecForge. Your projects are saved in `~/.specforge`: back
-that folder up to keep them. Options go after the program name: `--server.port=8090` if 8080 is taken,
-`--specforge.data-dir=~/specs` to keep the projects elsewhere. SpecForge only accepts connections from your own
-computer.
-
-If you already have Java 21, `SpecForge-<version>-jar.zip` is smaller: unzip it and run `./start-specforge.sh`.
+Your projects are saved in `specforge/data/`: back that folder up to keep them. Settings (the port, whether other
+computers can connect, PostgreSQL) are in `specforge/conf/specforge.yml`. SpecForge has no login, so keep its port
+to people you trust. `bin/specforge-build` rebuilds SpecForge from the source in the folder, offline. See
+`README.txt` in the folder.
 
 **From the source code** (to change SpecForge itself), you need Java 21, Maven 3.9+ and Node 22+.
 

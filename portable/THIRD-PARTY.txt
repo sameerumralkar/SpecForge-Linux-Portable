@@ -1,0 +1,15 @@
+Third-party software in this folder
+===================================
+
+runtime/jdk      Eclipse Temurin (OpenJDK) 21: GNU General Public License v2 with the Classpath Exception.
+                 https://adoptium.net  Licence: runtime/jdk/legal/ and runtime/jdk/NOTICE.
+runtime/node     Node.js and npm: MIT licence, plus the licences of their bundled parts.
+                 https://nodejs.org  Licence: runtime/node/LICENSE.
+runtime/maven    Apache Maven: Apache License 2.0. https://maven.apache.org  Licence: runtime/maven/LICENSE.
+runtime/lib      FreeType (FreeType Licence / GPLv2), fontconfig (MIT-style), libpng (libpng licence),
+                 expat (MIT), libuuid (BSD), from Debian 10. Copyright notices: runtime/fonts/COPYRIGHT.*.
+runtime/fonts    DejaVu fonts: Bitstream Vera licence and public domain changes. runtime/fonts/COPYRIGHT.dejavu.
+repository/      Maven libraries used by SpecForge and by the projects it generates, each under its own licence
+                 (see each library's pom.xml in repository/).
+source/frontend/node_modules   npm packages used to build SpecForge's UI, each under its own licence (see
+                 each package's LICENSE file and package.json).

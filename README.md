@@ -1,8 +1,10 @@
-# SpecForge for Linux
+# SpecForge for Linux, portable
 
-SpecForge, packaged to download and run on **Linux**, with its own Java runtime. It is the same app as
-[SpecForge](https://github.com/sameerumralkar/SpecForge); this repository adds the Linux packaging and its
-build. Download it from the [releases page](https://github.com/sameerumralkar/SpecForge-Linux/releases/latest).
+SpecForge as **one folder with everything it needs**, for a fresh Linux box with nothing installed and no
+internet: SpecForge itself, Java 21 (a full JDK), Node.js with npm and SpecForge's npm modules, Maven with every
+library, fonts for diagrams, start/stop scripts and a systemd service. It is the same app as
+[SpecForge](https://github.com/sameerumralkar/SpecForge); this repository adds the portable bundle and its build.
+Download it from the [releases page](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/latest).
 
 Design APIs, attach processing rules, and generate OpenAPI/AsyncAPI specs, runnable Spring Boot / Camel
 code and architecture diagrams.
@@ -36,26 +38,54 @@ coding agent, to rebuild it from scratch phase by phase.
 
 ## Download
 
-| Download | Start it |
+| Box | Download |
 |---|---|
-| `SpecForge-<version>-linux-x64.tar.gz` | `tar -xzf` it, then run `SpecForge/bin/SpecForge` |
-| `SpecForge-<version>-jar.zip` (for a computer with Java 21) | Unzip, then run `./start-specforge.sh` |
+| x64 (Intel/AMD: `uname -m` says `x86_64`) | `specforge-<version>-linux-x64.tar.gz` |
+| arm64 (ARM: `uname -m` says `aarch64`) | `specforge-<version>-linux-arm64.tar.gz` |
 
-From the [releases page](https://github.com/sameerumralkar/SpecForge-Linux/releases/latest). The Linux download brings its own Java, so nothing else needs
-installing.
+From the [releases page](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/latest). Any 64-bit Linux with glibc 2.28 or newer: Ubuntu 20.04+,
+Debian 10+, RHEL/Rocky/Alma 8+, Amazon Linux 2023, SUSE 15+.
 
-The terminal shows SpecForge's log, and the browser opens at http://localhost:8080 (with `xdg-open`). SpecForge
-listens only on 127.0.0.1, and keeps projects in `~/.specforge` (the `desktop` profile). Press Ctrl+C to stop
-it. Options, after the program name: `--server.port=…`, `--specforge.data-dir=…`,
-`--specforge.open-browser=false`.
+```bash
+sha256sum -c specforge-1.1.0-linux-x64.tar.gz.sha256   # check the download
+tar -xzf specforge-1.1.0-linux-x64.tar.gz && cd specforge
+bin/specforge start                # prints http://<this box>:8080
+sudo install/install-service.sh    # optional: start with the box (systemd)
+```
 
-**Making a release:** push a tag (`git tag v1.0.0 && git push origin v1.0.0`), or run the **Release** workflow
-from the Actions tab. [`.github/workflows/release.yml`](.github/workflows/release.yml) runs every test on
-Linux, builds the package with `packaging/package.sh` (jpackage), starts it with `packaging/smoke-test.sh` to
-check it works, and publishes it. To build it yourself on Linux: build the jar with the UI
-(`cd frontend && npm run build`, then `cd backend && mvn package`), then `packaging/package.sh 1.0.0`; the
-tarball goes to `dist/`. [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs every test on Linux on each
-push.
+The folder holds:
+
+| Folder | What it is |
+|---|---|
+| `app/specforge.jar` | SpecForge, ready to run |
+| `runtime/jdk`, `runtime/node`, `runtime/maven` | Java 21 (JDK), Node.js with npm, Maven set to work offline |
+| `runtime/fonts`, `runtime/lib` | DejaVu fonts, and FreeType/fontconfig libraries from Debian 10, so diagrams draw as PNG/SVG on a box with no fonts |
+| `repository/` | every Maven library: to rebuild SpecForge, run its tests, and build the projects it generates |
+| `source/` | SpecForge's source, with its npm modules installed for that CPU |
+| `bin/` | `specforge start/stop/restart/status/run/logs/version`, `specforge-build` (rebuild offline), `env.sh` (the bundled tools on the PATH) |
+| `conf/specforge.yml` | settings: address (0.0.0.0 = other computers can connect), port 8080, data folder, PostgreSQL |
+| `data/`, `logs/` | your projects, and the log |
+| `install/install-service.sh` | makes SpecForge a systemd service |
+
+It listens on all addresses (port 8080) with the H2 console off. SpecForge has no login: keep the port to people
+you trust. Projects are kept in `data/`, so the folder can be copied to another box of the same CPU type. See
+[`portable/README.txt`](portable/README.txt), which is also in the folder.
+
+**How a release is made:** push a tag (`git tag v1.1.0 && git push origin v1.1.0`), or run **Release** from the
+Actions tab. [`.github/workflows/release.yml`](.github/workflows/release.yml) runs the tests, then on an x64 and an
+arm64 machine:
+
+1. [`portable/build-portable.sh`](portable/build-portable.sh) copies the machine's JDK, Node.js and Maven into
+   the bundle, and builds SpecForge with those copies (`npm ci`, every test, a generated project built with
+   Maven), which fills the bundle's Maven repository; adds the fonts
+   ([`portable/bundle-fonts.sh`](portable/bundle-fonts.sh)); and checks that an offline rebuild works.
+2. [`portable/test-fresh.sh`](portable/test-fresh.sh) unpacks the bundle into fresh Ubuntu 24.04, Debian 12 and
+   Rocky Linux 9 and 8 containers, with no network, as an ordinary user. It starts SpecForge and checks its pages,
+   API, specs, generated code, PNG and SVG diagrams and shared library; rebuilds it from source offline and
+   checks again; and builds a generated project offline.
+
+Then both bundles are published. To build one yourself, on Linux with a JDK 21 (`JAVA_HOME`), Node.js 22 and
+Maven 3.9 on the PATH, and Docker (for the fonts): `portable/build-portable.sh 1.1.0`.
 
 ## Run it from the source
 

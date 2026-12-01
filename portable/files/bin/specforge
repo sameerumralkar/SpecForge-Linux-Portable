@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# SpecForge, portable: everything it needs is in this folder.
+#
+#   bin/specforge start     start in the background (log in logs/specforge.log)
+#   bin/specforge stop      stop it
+#   bin/specforge restart   stop, then start
+#   bin/specforge status    is it running, and where
+#   bin/specforge run       run in the foreground (for systemd, or to watch the log); Ctrl+C stops it
+#   bin/specforge logs      follow the log
+#   bin/specforge version   versions of SpecForge, Java, Node.js, npm and Maven
+#
+# Settings (port, who can connect, where projects are kept): conf/specforge.yml
+# Java options: set JAVA_OPTS, e.g. JAVA_OPTS="-Xmx2g" bin/specforge start
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
+cd "$SPECFORGE_HOME"
+
+pidfile="$SPECFORGE_HOME/run/specforge.pid"
+log="$SPECFORGE_HOME/logs/specforge.log"
+mkdir -p "$SPECFORGE_HOME/run" "$SPECFORGE_HOME/logs" "$SPECFORGE_HOME/data"
+
+setting() { # setting <key> <default>: a top-level "  key: value" from conf/specforge.yml
+  local v
+  v="$(sed -n "s/^[[:space:]]*$1:[[:space:]]*\([^#[:space:]]*\).*/\1/p" conf/specforge.yml | head -1)"
+  echo "${v:-$2}"
+}
+port() { setting port 8080; }
+address() { setting address 0.0.0.0; }
+
+running() {
+  [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null
+}
+
+healthy() { # asks SpecForge's health check, with bash alone (no curl needed)
+  local reply
+  reply="$(
+    exec 3<>"/dev/tcp/127.0.0.1/$(port)" || exit 1
+    printf 'GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+    timeout 5 cat <&3
+  )" 2>/dev/null || return 1
+  [[ "$reply" == *'"UP"'* ]]
+}
+
+where() {
+  local p; p="$(port)"
+  if [ "$(address)" = "127.0.0.1" ]; then
+    echo "  http://localhost:$p   (this box only: see conf/specforge.yml)"
+  else
+    echo "  http://localhost:$p   on this box"
+    local ips; ips="$( (hostname -I 2>/dev/null || ip -4 -o addr show scope global 2>/dev/null | sed 's/.*inet \([0-9.]*\).*/\1/') | tr ' ' '\n' | grep -v '^$' || true)"
+    for ip in $ips; do echo "  http://$ip:$p   from other computers"; done
+  fi
+}
+
+run() {
+  exec java ${JAVA_OPTS:-} -Djava.awt.headless=true -Dfile.encoding=UTF-8 \
+    -jar "$SPECFORGE_HOME/app/specforge.jar" \
+    --spring.config.additional-location="file:$SPECFORGE_HOME/conf/specforge.yml" "$@"
+}
+
+start() {
+  if running; then echo "SpecForge is already running (pid $(cat "$pidfile"))."; where; return 0; fi
+  echo "Starting SpecForge..."
+  nohup "$SPECFORGE_HOME/bin/specforge" run "$@" >>"$log" 2>&1 &
+  echo $! > "$pidfile"
+  for _ in $(seq 1 90); do
+    if healthy; then echo "SpecForge is running. Open it at:"; where; return 0; fi
+    if ! running; then echo "SpecForge stopped while starting. The end of logs/specforge.log:"; tail -30 "$log"; rm -f "$pidfile"; return 1; fi
+    sleep 2
+  done
+  echo "SpecForge is still starting after 3 minutes; see logs/specforge.log."
+}
+
+stop() {
+  if ! running; then echo "SpecForge isn't running."; rm -f "$pidfile"; return 0; fi
+  local pid; pid="$(cat "$pidfile")"
+  kill "$pid"
+  for _ in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  kill -0 "$pid" 2>/dev/null && kill -9 "$pid"
+  rm -f "$pidfile"
+  echo "SpecForge stopped."
+}
+
+case "${1:-}" in
+  start) shift; start "$@" ;;
+  stop) stop ;;
+  restart) stop; shift; start "$@" ;;
+  run) shift; run "$@" ;;
+  status)
+    if running; then
+      if healthy; then echo "SpecForge is running (pid $(cat "$pidfile")):"; where
+      else echo "SpecForge is starting or not answering (pid $(cat "$pidfile")); see logs/specforge.log."; fi
+    else echo "SpecForge isn't running. Start it with: bin/specforge start"; fi ;;
+  logs) tail -n 100 -f "$log" ;;
+  version)
+    cat "$SPECFORGE_HOME/VERSION"
+    echo "Java:    $(java -version 2>&1 | head -1)"
+    echo "Node.js: $(node -v)    npm: $(npm -v)"
+    echo "Maven:   $(mvn -v 2>/dev/null | head -1)" ;;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
