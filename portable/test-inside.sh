@@ -23,7 +23,9 @@ echo "--- build a project SpecForge generated, offline"
 source bin/env.sh
 mkdir -p /tmp/generated && cd /tmp/generated
 jar xf /box/out-rebuilt/code.zip
-cd "$(dirname "$(find . -name pom.xml | head -1)")"
+shopt -s globstar nullglob   # bash alone: minimal boxes (Rocky 8) have no "find"
+poms=(**/pom.xml)
+cd "$(dirname "${poms[0]:?no pom.xml in the generated code}")"
 mvn -o -B -q package
 ls target/*.jar
 echo "--- passed"

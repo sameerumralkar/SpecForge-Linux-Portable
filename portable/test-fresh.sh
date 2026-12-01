@@ -20,7 +20,7 @@ for image in "${images[@]}"; do
   # A fresh box: nothing installed, no network, an ordinary user.
   docker run --rm --network none --user 1000:1000 -e HOME=/tmp -v "$box:/box" "$image" bash /box/test-inside.sh
   # Clean up from inside, as root: the container's user owns what it wrote.
-  docker run --rm -v "$box:/box" "$image" find /box -mindepth 1 -delete
+  docker run --rm -v "$box:/box" "$image" sh -c 'rm -rf /box/* /box/.[!.]*' 
   rm -rf "${box:?}"
 done
 echo; echo "All fresh boxes passed: ${images[*]}"
