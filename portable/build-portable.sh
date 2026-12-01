@@ -41,9 +41,14 @@ node_home="$(cd "$(dirname "$(readlink -f "$(command -v node)")")/.." && pwd)"
 [ -x "$node_home/bin/npm" ] || { echo "npm isn't next to node in $node_home/bin" >&2; exit 1; }
 mvn_home="$(mvn -v | sed -n 's/^Maven home: //p')"
 [ -x "$mvn_home/bin/mvn" ] || { echo "Can't find Maven's home" >&2; exit 1; }
-cp -a "$jdk" "$B/runtime/jdk"
-cp -a "$node_home" "$B/runtime/node"
-cp -a "$mvn_home" "$B/runtime/maven"
+# Copy the real folders: on build machines these paths are often links (a copied link points nowhere on the box).
+copy_tool() { mkdir -p "$2" && cp -a "$(readlink -f "$1")/." "$2/"; }
+copy_tool "$jdk" "$B/runtime/jdk"
+copy_tool "$node_home" "$B/runtime/node"
+copy_tool "$mvn_home" "$B/runtime/maven"
+for t in runtime/jdk/bin/java runtime/jdk/bin/javac runtime/jdk/bin/jar runtime/node/bin/node runtime/node/bin/npm runtime/maven/bin/mvn; do
+  [ -x "$B/$t" ] || { echo "Missing after copying: $t" >&2; exit 1; }
+done
 rm -rf "$B/runtime/jdk/demo" "$B/runtime/jdk/man" "$B/runtime/node/share/man" "$B/runtime/node/share/doc"
 maven_settings() { # maven_settings <true|false>: Maven's settings, offline or not, libraries in repository/
   cat > "$B/runtime/maven/conf/settings.xml" <<XML
@@ -70,6 +75,10 @@ export SPECFORGE_HOME="$B"
 # shellcheck disable=SC1091
 source "$B/bin/env.sh"
 echo "using: $(command -v java), $(command -v node), $(command -v npm), $(command -v mvn)"
+# Build with the bundled tools only, so a tool missing from the bundle fails the build instead of going unnoticed.
+for t in java node npm mvn; do
+  case "$(command -v "$t")" in "$B"/*) ;; *) echo "$t isn't the bundled one: $(command -v "$t")" >&2; exit 1 ;; esac
+done
 # Downloads from Maven Central sometimes break off: retry them.
 export MAVEN_ARGS="-Daether.connector.http.retryHandler.count=5 -Daether.connector.http.retryHandler.requestSentEnabled=true -Daether.connector.requestTimeout=120000"
 (cd "$B/source/frontend" && npm ci --no-audit --no-fund && npm test && npm run build)
@@ -87,7 +96,10 @@ for id in $(curl -fs http://127.0.0.1:18089/api/projects | node -e 'let s="";pro
   mkdir -p "$gen/$id" && (cd "$gen/$id" && jar xf "../$id.zip")
   project="$(dirname "$(find "$gen/$id" -name pom.xml | head -1)")"
   (cd "$project" && mvn -B -ntp -q package && mvn -B -ntp -q dependency:go-offline)
+  echo "built the generated project $(basename "$project"): $(ls "$project"/target/*.jar | xargs -n1 basename)"
+  built=yes
 done
+[ "${built:-}" = yes ] || { echo "No generated project was built: see $gen/app.log" >&2; cat "$gen/app.log" | tail -30; exit 1; }
 kill "$app"; wait "$app" 2>/dev/null || true
 rm -rf "${gen:?}"
 
