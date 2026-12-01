@@ -19,7 +19,8 @@ for image in "${images[@]}"; do
   chmod -R a+rwX "$box"   # the container's user (1000) owns the unpacked folder, as whoever unpacked it would
   # A fresh box: nothing installed, no network, an ordinary user.
   docker run --rm --network none --user 1000:1000 -e HOME=/tmp -v "$box:/box" "$image" bash /box/test-inside.sh
-  docker run --rm -v "$box:/box" "$image" rm -rf /box/specforge
+  # Clean up from inside, as root: the container's user owns what it wrote.
+  docker run --rm -v "$box:/box" "$image" find /box -mindepth 1 -delete
   rm -rf "${box:?}"
 done
 echo; echo "All fresh boxes passed: ${images[*]}"
