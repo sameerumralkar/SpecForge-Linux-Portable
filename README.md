@@ -38,13 +38,26 @@ coding agent, to rebuild it from scratch phase by phase.
 
 ## Download
 
-| Box | Download |
-|---|---|
-| x64 (Intel/AMD: `uname -m` says `x86_64`) | `specforge-<version>-linux-x64.tar.gz` |
-| arm64 (ARM: `uname -m` says `aarch64`) | `specforge-<version>-linux-arm64.tar.gz` |
+The bundles are not files in this repository: they are attached to each release, under **Assets** on the
+[releases page](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/latest). For 1.1.0:
 
-From the [releases page](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/latest). Any 64-bit Linux with glibc 2.28 or newer: Ubuntu 20.04+,
-Debian 10+, RHEL/Rocky/Alma 8+, Amazon Linux 2023, SUSE 15+.
+| Box (`uname -m`) | Download | Checksum |
+|---|---|---|
+| `x86_64` (Intel/AMD) | [specforge-1.1.0-linux-x64.tar.gz](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.1.0/specforge-1.1.0-linux-x64.tar.gz) (867 MB) | [.sha256](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.1.0/specforge-1.1.0-linux-x64.tar.gz.sha256) |
+| `aarch64` (ARM) | [specforge-1.1.0-linux-arm64.tar.gz](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.1.0/specforge-1.1.0-linux-arm64.tar.gz) (863 MB) | [.sha256](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.1.0/specforge-1.1.0-linux-arm64.tar.gz.sha256) |
+
+Any 64-bit Linux with glibc 2.28 or newer: Ubuntu 20.04+, Debian 10+, RHEL/Rocky/Alma 8+, Amazon Linux 2023,
+SUSE 15+.
+
+**Get it onto the box.** If the box has internet, download it there (`wget` works as well as `curl -LO`):
+
+```bash
+curl -LO https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.1.0/specforge-1.1.0-linux-x64.tar.gz
+curl -LO https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.1.0/specforge-1.1.0-linux-x64.tar.gz.sha256
+```
+
+If it has none, download both files on another computer and copy them over, e.g.
+`scp specforge-1.1.0-linux-x64.tar.gz* user@box:~/`. Then, on the box:
 
 ```bash
 sha256sum -c specforge-1.1.0-linux-x64.tar.gz.sha256   # check the download
