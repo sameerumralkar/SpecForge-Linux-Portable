@@ -17,6 +17,19 @@ Use the x64 folder on Intel/AMD and the arm64 one on ARM (`uname -m` says x86_64
   logs/               the log
 
 
+Where the UI is
+---------------
+There is no frontend/dist folder to deploy: the UI is already built and packed inside app/specforge.jar
+(BOOT-INF/classes/static), and the jar serves it together with the API on port 8080. No Node.js or web server is
+needed to run SpecForge. To see it is there:
+
+  runtime/jdk/bin/jar tf app/specforge.jar | grep static/index.html
+
+source/frontend/dist only appears while bin/specforge-build rebuilds the UI, which packs it into a new
+app/specforge.jar. The dist folders under source/frontend/node_modules belong to the npm packages (React, MUI,
+Vite...): they are used for rebuilding, not served.
+
+
 Install
 -------
 Copy the .tar.gz to the box, then:
