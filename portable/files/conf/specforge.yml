@@ -3,7 +3,7 @@
 # Who can open SpecForge:
 #   0.0.0.0    every computer that can reach this box (open http://<this box>:8080 in a browser)
 #   127.0.0.1  only this box (or through an SSH tunnel: ssh -L 8080:localhost:8080 <this box>)
-# SpecForge has no login: on a network, keep the port to people you trust (firewall, VPN).
+# Everyone signs in (see "Sign-in" below); still keep the port to your network (firewall, VPN), or put HTTPS in front.
 server:
   address: 0.0.0.0
   port: 8080
@@ -12,6 +12,29 @@ specforge:
   # Where the projects are kept (the H2 database). ${SPECFORGE_HOME} is this folder.
   data-dir: ${SPECFORGE_HOME}/data
   open-browser: false
+  # Sign-in. On first start SpecForge makes the account "admin" and writes its password to
+  # data/initial-admin-password.txt (and to bin/specforge logs); you choose your own at first sign-in, then add
+  # people under Administration. Live projects change only through changes a checker approves (four-eyes).
+  auth:
+    enabled: true
+    four-eyes: true
+    # The role people signing in with LDAP or Bitbucket get the first time.
+    default-role: Viewer
+    # Your company directory (LDAP / Active Directory). Uncomment and fill in:
+    #ldap:
+    #  enabled: true
+    #  url: ldap://ldap.example.com:389
+    #  base: dc=example,dc=com
+    #  user-dn-pattern: uid={0},ou=people          # or a search:
+    #  user-search-base: ou=users
+    #  user-search-filter: (sAMAccountName={0})    # Active Directory
+    #  manager-dn: cn=reader,dc=example,dc=com
+    #  manager-password: change-me
+    # Bitbucket (sign in with the Bitbucket username and password or access token). Uncomment and fill in:
+    #bitbucket:
+    #  enabled: true
+    #  type: DATACENTER                            # or CLOUD for bitbucket.org
+    #  url: https://bitbucket.example.com
 
 spring:
   h2:
