@@ -86,13 +86,16 @@ jobs:
           generates), fonts for diagrams, start/stop scripts and a systemd service. Any 64-bit Linux with glibc 2.28
           or newer: Ubuntu 20.04+, Debian 10+, RHEL/Rocky/Alma 8+, Amazon Linux 2023, SUSE 15+.
 
-          SpecForge listens on port 8080 for other computers; change that in \\`conf/specforge.yml\\`. It has no login,
-          so keep the port to people you trust. Check a download with \\`sha256sum -c <file>.sha256\\`. See
-          \\`README.txt\\` in the folder.
+          SpecForge listens on port 8080 for other computers; change that in \\`conf/specforge.yml\\`. Everyone signs
+          in: on first start it makes the account \\`admin\\` and writes its password to \\`data/initial-admin-password.txt\\`
+          (LDAP and Bitbucket sign-in are set in \\`conf/specforge.yml\\`). Check a download with
+          \\`sha256sum -c <file>.sha256\\`. See \\`README.txt\\` in the folder.
 
           Both bundles were started, rebuilt from source and checked on fresh, offline Ubuntu 24.04, Debian 12,
           Rocky Linux 9 and Rocky Linux 8 before publishing.
           NOTES
+          # What's new in this version, when the repository says (RELEASE_NOTES.md).
+          if [ -f RELEASE_NOTES.md ]; then { echo; cat RELEASE_NOTES.md; } >> notes.md; fi
           if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$v" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else

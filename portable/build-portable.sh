@@ -88,7 +88,9 @@ cp "$(ls "$B"/source/backend/target/spec-builder-backend-*.jar | grep -v -- '-pl
 step "4. Build a project SpecForge generates, so that works offline too"
 gen="$work/generated"
 mkdir -p "$gen"
-java -jar "$B/app/specforge.jar" --server.port=18089 --server.address=127.0.0.1 --specforge.data-dir="$gen/data" > "$gen/app.log" 2>&1 &
+# (a throwaway run on the build machine, only to generate projects: no sign-in)
+java -jar "$B/app/specforge.jar" --server.port=18089 --server.address=127.0.0.1 --specforge.data-dir="$gen/data" \
+  --specforge.auth.enabled=false > "$gen/app.log" 2>&1 &
 app=$!
 for _ in $(seq 1 90); do curl -fs http://127.0.0.1:18089/actuator/health | grep -q UP && break; sleep 2; done
 for id in $(curl -fs http://127.0.0.1:18089/api/projects | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>JSON.parse(s).forEach(p=>console.log(p.id)))'); do

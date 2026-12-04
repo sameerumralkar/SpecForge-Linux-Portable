@@ -10,13 +10,13 @@ node="runtime/node/bin/node"
 echo "--- start, and check"
 bin/specforge start
 bin/specforge status
-"$node" /box/check.mjs http://127.0.0.1:8080 /box/out-first
+"$node" /box/check.mjs http://127.0.0.1:8080 /box/out-first data/initial-admin-password.txt
 bin/specforge stop
 
 echo "--- rebuild from source, offline, and check the new build"
 bin/specforge-build
 bin/specforge start
-"$node" /box/check.mjs http://127.0.0.1:8080 /box/out-rebuilt
+"$node" /box/check.mjs http://127.0.0.1:8080 /box/out-rebuilt data/initial-admin-password.txt
 bin/specforge stop
 
 echo "--- build a project SpecForge generated, offline"
