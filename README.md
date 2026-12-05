@@ -39,12 +39,12 @@ coding agent, to rebuild it from scratch phase by phase.
 ## Download
 
 The bundles are not files in this repository: they are attached to each release, under **Assets** on the
-[releases page](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/latest). For 1.2.0:
+[releases page](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/latest). For 1.2.1:
 
 | Box (`uname -m`) | Download | Checksum |
 |---|---|---|
-| `x86_64` (Intel/AMD) | [specforge-1.2.0-linux-x64.tar.gz](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.0/specforge-1.2.0-linux-x64.tar.gz) (890 MB) | [.sha256](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.0/specforge-1.2.0-linux-x64.tar.gz.sha256) |
-| `aarch64` (ARM) | [specforge-1.2.0-linux-arm64.tar.gz](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.0/specforge-1.2.0-linux-arm64.tar.gz) (886 MB) | [.sha256](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.0/specforge-1.2.0-linux-arm64.tar.gz.sha256) |
+| `x86_64` (Intel/AMD) | [specforge-1.2.1-linux-x64.tar.gz](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.1/specforge-1.2.1-linux-x64.tar.gz) (890 MB) | [.sha256](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.1/specforge-1.2.1-linux-x64.tar.gz.sha256) |
+| `aarch64` (ARM) | [specforge-1.2.1-linux-arm64.tar.gz](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.1/specforge-1.2.1-linux-arm64.tar.gz) (886 MB) | [.sha256](https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.1/specforge-1.2.1-linux-arm64.tar.gz.sha256) |
 
 Any 64-bit Linux with glibc 2.28 or newer: Ubuntu 20.04+, Debian 10+, RHEL/Rocky/Alma 8+, Amazon Linux 2023,
 SUSE 15+.
@@ -52,16 +52,16 @@ SUSE 15+.
 **Get it onto the box.** If the box has internet, download it there (`wget` works as well as `curl -LO`):
 
 ```bash
-curl -LO https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.0/specforge-1.2.0-linux-x64.tar.gz
-curl -LO https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.0/specforge-1.2.0-linux-x64.tar.gz.sha256
+curl -LO https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.1/specforge-1.2.1-linux-x64.tar.gz
+curl -LO https://github.com/sameerumralkar/SpecForge-Linux-Portable/releases/download/v1.2.1/specforge-1.2.1-linux-x64.tar.gz.sha256
 ```
 
 If it has none, download both files on another computer and copy them over, e.g.
-`scp specforge-1.2.0-linux-x64.tar.gz* user@box:~/`. Then, on the box:
+`scp specforge-1.2.1-linux-x64.tar.gz* user@box:~/`. Then, on the box:
 
 ```bash
-sha256sum -c specforge-1.2.0-linux-x64.tar.gz.sha256   # check the download
-tar -xzf specforge-1.2.0-linux-x64.tar.gz && cd specforge
+sha256sum -c specforge-1.2.1-linux-x64.tar.gz.sha256   # check the download
+tar -xzf specforge-1.2.1-linux-x64.tar.gz && cd specforge
 bin/specforge start                # prints http://<this box>:8080
 sudo install/install-service.sh    # optional: start with the box (systemd)
 ```
