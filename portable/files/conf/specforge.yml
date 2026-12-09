@@ -18,18 +18,8 @@ specforge:
   auth:
     enabled: true
     four-eyes: true
-    # The role people signing in with LDAP or Bitbucket get the first time.
+    # The role people signing in with Bitbucket get the first time.
     default-role: Viewer
-    # Your company directory (LDAP / Active Directory). Uncomment and fill in:
-    #ldap:
-    #  enabled: true
-    #  url: ldap://ldap.example.com:389
-    #  base: dc=example,dc=com
-    #  user-dn-pattern: uid={0},ou=people          # or a search:
-    #  user-search-base: ou=users
-    #  user-search-filter: (sAMAccountName={0})    # Active Directory
-    #  manager-dn: cn=reader,dc=example,dc=com
-    #  manager-password: change-me
     # Bitbucket (sign in with the Bitbucket username and password or access token). Uncomment and fill in:
     #bitbucket:
     #  enabled: true

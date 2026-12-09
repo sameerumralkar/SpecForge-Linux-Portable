@@ -93,7 +93,7 @@ jobs:
 
           SpecForge listens on port 8080 for other computers; change that in \`conf/specforge.yml\`. Everyone signs
           in: on first start it makes the account \`admin\` and writes its password to \`data/initial-admin-password.txt\`
-          (LDAP and Bitbucket sign-in are set in \`conf/specforge.yml\`). Check a download with
+          (Bitbucket sign-in is set in \`conf/specforge.yml\`). Check a download with
           \`sha256sum -c <file>.sha256\`. See \`README.txt\` in the folder.
 
           Both bundles were started, rebuilt from source and checked on fresh, offline Ubuntu 24.04, Debian 12,

@@ -54,7 +54,7 @@ Settings: conf/specforge.yml
   server.address   0.0.0.0 = other computers can connect (the default); 127.0.0.1 = this box only
   server.port      8080
   specforge.data-dir   where the projects are kept (data/ in this folder)
-  specforge.auth       sign-in: SpecForge accounts, LDAP, Bitbucket; four-eyes approval
+  specforge.auth       sign-in: SpecForge accounts, Bitbucket; four-eyes approval
   PostgreSQL       instead of the built-in database: see the commented lines
 Restart after a change: bin/specforge restart.
 
@@ -62,8 +62,8 @@ Signing in
 ----------
 On first start SpecForge makes the account "admin" and writes its password to data/initial-admin-password.txt
 (also in bin/specforge logs). Sign in with it, choose your own password, then add people (and their roles) under
-Administration. To sign in with the company directory (LDAP) or Bitbucket instead, fill in the commented lines
-under specforge.auth in conf/specforge.yml. Live projects change only through changes a checker approves.
+Administration. To let people sign in with Bitbucket instead, fill in the commented lines under specforge.auth
+in conf/specforge.yml. Live projects change only through changes a checker approves.
 
 Keep the port to the people who need it all the same. If the box has a firewall:
   firewalld (RHEL, Rocky, Alma):  sudo firewall-cmd --permanent --add-port=8080/tcp && sudo firewall-cmd --reload

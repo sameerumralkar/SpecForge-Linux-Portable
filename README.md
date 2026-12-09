@@ -81,7 +81,7 @@ The folder holds:
 | `install/install-service.sh` | makes SpecForge a systemd service |
 
 It listens on all addresses (port 8080) with the H2 console off. Everyone signs in: on first start SpecForge makes the
-account `admin` and writes its password to `data/initial-admin-password.txt`; LDAP and Bitbucket sign-in are set in
+account `admin` and writes its password to `data/initial-admin-password.txt`; Bitbucket sign-in is set in
 `conf/specforge.yml`. Projects are kept in `data/`, so the folder can be copied to another box of the same CPU type. See
 [`portable/README.txt`](portable/README.txt), which is also in the folder.
 
@@ -113,8 +113,8 @@ cd frontend && npm install && npm run dev  # UI on http://localhost:5173 (calls 
 Tests:
 
 ```bash
-cd backend && mvn test        # 238 tests; see the notes below
-cd frontend && npm test       # 143 component and unit tests (Vitest + Testing Library)
+cd backend && mvn test        # 239 tests; see the notes below
+cd frontend && npm test       # 144 component and unit tests (Vitest + Testing Library)
 ```
 
 - The PostgreSQL test needs Docker, and is skipped without it.
@@ -127,7 +127,7 @@ cd frontend && npm test       # 143 component and unit tests (Vitest + Testing L
 
 **Sign-in.** On first start SpecForge makes an **admin** account and prints its password in the log (also in
 `backend/data/initial-admin-password.txt`); you choose your own at first sign-in. People can also sign in with
-LDAP or Bitbucket, and live projects change only through changes a checker approves (four-eyes). All of this is
+Bitbucket, and live projects change only through changes a checker approves (four-eyes). All of this is
 set under `specforge.auth` in `application.yml`; `specforge.auth.enabled=false` turns sign-in and approval off
 for one person on their own computer. See the user guide, section 20. The H2 console needs a signed-in user who
 can manage users.
@@ -582,7 +582,7 @@ All under `/api`. Errors are RFC 9457 problem documents. A `400` lists every pro
 | `PUT …/error-codes/{id}/links` with `{links: [{kind: "FIELD", payloadId, field} \| {kind: "RULE", ruleId}]}` | link the code to exactly these fields and rules |
 | payload fields' and rules' `errorCodeIds` | the codes they fail with, in order; left out on an update, they stay as they are |
 | `GET /meta` | every enum's values, for building the editor's drop-downs |
-| `GET /auth/methods` · `GET /auth/me` · `POST /auth/login {username, password, source}` · `POST /auth/logout` · `POST /auth/password` | sign-in (`source`: BUILTIN, LDAP or BITBUCKET); the session is a cookie, and every change must echo the `XSRF-TOKEN` cookie in an `X-XSRF-TOKEN` header |
+| `GET /auth/methods` · `GET /auth/me` · `POST /auth/login {username, password, source}` · `POST /auth/logout` · `POST /auth/password` | sign-in (`source`: BUILTIN or BITBUCKET); the session is a cookie, and every change must echo the `XSRF-TOKEN` cookie in an `X-XSRF-TOKEN` header |
 | `GET /admin/features` · `GET/POST /admin/roles`, `PUT/DELETE /admin/roles/{id}` | features and roles: `{name, description, features}` (the role matrix) |
 | `GET/POST /admin/users`, `PUT/DELETE /admin/users/{id}`, `POST …/{id}/unlock` | users and their `roleIds`; `password` sets a built-in account's password (to be changed at next sign-in) |
 | `GET /admin/audit?limit=` | the audit log, newest first |
