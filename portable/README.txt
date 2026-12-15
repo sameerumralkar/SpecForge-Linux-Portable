@@ -55,7 +55,7 @@ Settings: conf/specforge.yml
   server.port      8080
   specforge.data-dir   where the projects are kept (data/ in this folder)
   specforge.auth       sign-in: SpecForge accounts, Bitbucket; four-eyes approval
-  PostgreSQL       instead of the built-in database: see the commented lines
+  PostgreSQL, Oracle   instead of the built-in database: see the commented lines
 Restart after a change: bin/specforge restart.
 
 Signing in
