@@ -109,6 +109,6 @@ Problems
   "Permission denied"         run from a folder you own, or as the user that unpacked it
   "Address already in use"    something else uses 8080: change server.port in conf/specforge.yml
   Can't connect from another computer: is server.address 0.0.0.0, and is the port open in the firewall?
-  Anything else: logs/specforge.log
+  Anything else: logs/specforge.log (also under Administration -> Logs in SpecForge); if it won't start: logs/console.log
 
 The software in runtime/ is redistributed under its own licences: see THIRD-PARTY.txt.

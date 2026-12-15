@@ -16,7 +16,10 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
 cd "$SPECFORGE_HOME"
 
 pidfile="$SPECFORGE_HOME/run/specforge.pid"
+# SpecForge's own log (rolling, 20 MB, 14 days; Administration -> Logs shows it); the console output, which also has
+# what happens before SpecForge's logging starts, goes to logs/console.log.
 log="$SPECFORGE_HOME/logs/specforge.log"
+console="$SPECFORGE_HOME/logs/console.log"
 mkdir -p "$SPECFORGE_HOME/run" "$SPECFORGE_HOME/logs" "$SPECFORGE_HOME/data"
 
 setting() { # setting <key> <default>: a top-level "  key: value" from conf/specforge.yml
@@ -61,11 +64,11 @@ run() {
 start() {
   if running; then echo "SpecForge is already running (pid $(cat "$pidfile"))."; where; return 0; fi
   echo "Starting SpecForge..."
-  nohup "$SPECFORGE_HOME/bin/specforge" run "$@" >>"$log" 2>&1 &
+  nohup "$SPECFORGE_HOME/bin/specforge" run "$@" >>"$console" 2>&1 &
   echo $! > "$pidfile"
   for _ in $(seq 1 90); do
     if healthy; then echo "SpecForge is running. Open it at:"; where; return 0; fi
-    if ! running; then echo "SpecForge stopped while starting. The end of logs/specforge.log:"; tail -30 "$log"; rm -f "$pidfile"; return 1; fi
+    if ! running; then echo "SpecForge stopped while starting. The end of logs/console.log:"; tail -30 "$console"; rm -f "$pidfile"; return 1; fi
     sleep 2
   done
   echo "SpecForge is still starting after 3 minutes; see logs/specforge.log."
