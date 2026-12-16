@@ -31,22 +31,13 @@ spring:
     console:
       # The database console must not be reachable over the network.
       enabled: false
-  # To keep the projects in PostgreSQL instead of the built-in database, uncomment and fill in these lines
-  # (and leave data-dir above as it is):
+  # To keep the projects in PostgreSQL instead of the built-in database, uncomment the two lines below (and leave
+  # data-dir above as it is), and give the database in the environment, not in this file:
+  #   export SPECFORGE_DB_URL=jdbc:postgresql://db-host:5432/specforge SPECFORGE_DB_USERNAME=specforge SPECFORGE_DB_PASSWORD=...
+  # To bring the projects and users kept in data/ along, stop SpecForge, then run once:
+  #   bin/specforge run --specforge.copy-from.url=jdbc:h2:file:./data/specbuilder --specforge.copy-from.username=sa
   #profiles:
   #  active: postgres
-  #datasource:
-  #  url: jdbc:postgresql://db-host:5432/specbuilder
-  #  username: specbuilder
-  #  password: change-me
-  # Or Oracle (19c and later): profile oracle, with the schema user's details. To bring the projects and users kept
-  # in data/ along, stop SpecForge, then run once: bin/specforge run --specforge.copy-from.url=jdbc:h2:file:./data/specbuilder --specforge.copy-from.username=sa
-  #profiles:
-  #  active: oracle
-  #datasource:
-  #  url: jdbc:oracle:thin:@//db-host:1521/ORCLPDB1
-  #  username: specforge
-  #  password: change-me
 
 # SpecForge's log: every request, sign-in and administration, and errors. Rolls over at 20 MB; kept 14 days.
 logging:
